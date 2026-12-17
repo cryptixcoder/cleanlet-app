@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,7 +81,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     return false;
   }
 
-  void registerNotification() async {
+  Future<void> registerNotification() async {
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       badge: true,
@@ -88,7 +89,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       sound: true,
     );
 
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    _foregroundMessageSub ??= FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (!mounted) return;
       if (kDebugMode) {
         print('Got a message whilst in the foreground!');
         print('Message data: ${message.data}');
@@ -132,53 +134,66 @@ class _HomePageState extends ConsumerState<HomePage> {
     String? userId = FirebaseAuth.instance.currentUser?.uid;
     if (userId == null) return;
 
-    final userDoc = FirebaseFirestore.instance.collection('users').doc(userId);
-
-    bool success = await updateUserToken(userDoc, token);
-
-    if (!success) {
-      await Future.delayed(const Duration(seconds: 5));
-      await updateUserToken(userDoc, token);
-    }
-  }
-
-  Future<bool> updateUserToken(DocumentReference userDoc, String token) async {
+    // Merge so this works for a brand-new user whose document the
+    // `createUserDoc` Cloud Function hasn't created yet.
     try {
-      final docSnapshot = await userDoc.get();
-
-      if (docSnapshot.exists) {
-        await userDoc.update({
-          'tokens': FieldValue.arrayUnion([token]),
-        });
-        return true;
-      } else {
-        return false;
-      }
+      await FirebaseFirestore.instance.collection('users').doc(userId).set({
+        'tokens': FieldValue.arrayUnion([token]),
+      }, SetOptions(merge: true));
     } catch (e) {
       if (kDebugMode) {
         print("Error updating token: $e");
       }
-      return false;
     }
   }
 
   Future<void> setupToken() async {
-    String? token = await FirebaseMessaging.instance.getToken();
-    await saveTokenToDatabase(token!);
-    FirebaseMessaging.instance.onTokenRefresh.listen(saveTokenToDatabase);
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) await saveTokenToDatabase(token);
+    } catch (e) {
+      // getToken can throw on iOS before the APNS token is available; the
+      // onTokenRefresh listener below saves the token once it arrives.
+      if (kDebugMode) {
+        print("Error getting FCM token: $e");
+      }
+    }
+    _tokenRefreshSub ??= FirebaseMessaging.instance.onTokenRefresh.listen(saveTokenToDatabase);
+  }
+
+  StreamSubscription<String>? _tokenRefreshSub;
+  StreamSubscription<RemoteMessage>? _foregroundMessageSub;
+  bool _notificationsSetUp = false;
+
+  /// Asks for notification permission and registers the push token. Runs
+  /// only after the location request has finished: two system permission
+  /// prompts at once can leave the location request hanging, which kept the
+  /// home screen on "Loading..." until the app was restarted.
+  Future<void> _setupNotifications() async {
+    if (_notificationsSetUp) return;
+    _notificationsSetUp = true;
+    await registerNotification();
+    await setupToken();
   }
 
   @override
   void initState() {
     super.initState();
-    registerNotification();
-    setupToken();
+    ref.listenManual<AsyncValue<Position>>(
+      positionProvider,
+      (_, next) {
+        if (!next.isLoading) _setupNotifications();
+      },
+      fireImmediately: true,
+    );
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _mapController?.dispose();
+    _tokenRefreshSub?.cancel();
+    _foregroundMessageSub?.cancel();
     super.dispose();
   }
 
@@ -342,10 +357,54 @@ class _HomePageState extends ConsumerState<HomePage> {
           myLocationEnabled: true,
           myLocationButtonEnabled: true,
         ),
-        error: (error, stack) => Text('Error: ${error.toString()}'),
-        loading: () => const Text('Loading...'),
+        error: (error, stack) => _LocationErrorView(
+          message: error is LocationUnavailableException ? error.message : 'Couldn\'t get your location.',
+          onRetry: () => ref.invalidate(positionProvider),
+        ),
+        loading: () => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text('Finding your location...'),
+            ],
+          ),
+        ),
       );
     });
+  }
+}
+
+/// Shown in place of the map when the location can't be determined. Retry
+/// re-runs the location request, so the user never has to restart the app.
+class _LocationErrorView extends StatelessWidget {
+  const _LocationErrorView({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_off, size: 48),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(
+              onPressed: Geolocator.openAppSettings,
+              child: const Text('Open settings'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

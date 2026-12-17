@@ -98,18 +98,20 @@ class FirestoreRepository {
       );
 
   Stream<CleanletUser> watchUser({required String userID}) =>
-      _dataSource.watchDocument(
+      _dataSource.watchExistingDocument(
         path: 'users/$userID',
         builder: (data, documentId) => CleanletUser.fromMap(data, documentId),
       );
 
   Future<void> updateInlet(String referenceId,
           {required Map<String, dynamic> data}) =>
-      _dataSource.setData(
+      _dataSource.updateData(
         path: 'inlets/$referenceId',
         data: data,
       );
 
+  // Merges, so it also works for a new user whose document the
+  // `createUserDoc` Cloud Function hasn't created yet.
   Future<void> updateUser(String userId,
           {required Map<String, dynamic> data}) =>
       _dataSource.setData(
@@ -118,7 +120,7 @@ class FirestoreRepository {
       );
 
   Future<void> updateJob(String jobId, {required Map<String, dynamic> data}) =>
-      _dataSource.setData(
+      _dataSource.updateData(
         path: 'inletCleaningJobs/$jobId',
         data: data,
       );
@@ -148,11 +150,13 @@ final jobStreamProvider =
   return database.watchJob(jobId: jobId);
 });
 
-final userProvider = StreamProvider.autoDispose((ref) {
+final userProvider = StreamProvider.autoDispose<CleanletUser>((ref) {
   final user = ref.watch(authStateChangesProvider).value;
 
+  // Signed out, or the auth stream hasn't resolved yet: stay loading rather
+  // than erroring. Once the user is known this provider rebuilds.
   if (user == null) {
-    throw AssertionError('User can\'t be null');
+    return const Stream.empty();
   }
   final database = ref.watch(databaseProvider);
   return database.watchUser(userID: user.uid);

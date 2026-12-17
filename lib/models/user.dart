@@ -23,7 +23,7 @@ class CleanletUser {
       inletsWatched: inletsWatched,
       displayName: data['displayName'] as String?,
       photoURL: data['photoURL'] as String?,
-      email: data['email'] as String,
+      email: data['email'] as String? ?? '',
     );
   }
 

@@ -69,12 +69,14 @@ async function runBatched(items, applyFn, chunkSize = 500) {
 export const createUserDoc = functions.auth.user().onCreate((user) => {
   const { uid, email, displayName, photoURL } = user;
 
+  // Merge: the app may already have written this user's doc (push token,
+  // appLastUsed) before this trigger runs; a plain set() would wipe those.
   return db.collection('users').doc(uid).set({
     email,
     displayName,
     photoURL,
     createdAt: FieldValue.serverTimestamp(),
-  });
+  }, { merge: true });
 });
 
 /*********************************************************
