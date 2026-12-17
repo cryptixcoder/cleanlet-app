@@ -1,0 +1,6 @@
+# Cloud Build installs these functions with pnpm 11, which fails the build
+# when a dependency's install script hasn't been approved. These two are
+# pulled in by firebase-admin and only run harmless postinstall steps.
+allowBuilds:
+  "@firebase/util": true
+  protobufjs: true
