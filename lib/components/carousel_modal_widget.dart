@@ -5,15 +5,15 @@ import 'package:dots_indicator/dots_indicator.dart';
 class CarouselModalWidget extends StatefulWidget {
   final List<String> messages;
 
-  CarouselModalWidget({Key? key, required this.messages}) : super(key: key);
+  const CarouselModalWidget({super.key, required this.messages});
 
   @override
-  _CarouselModalWidgetState createState() => _CarouselModalWidgetState();
+  State<CarouselModalWidget> createState() => _CarouselModalWidgetState();
 }
 
 class _CarouselModalWidgetState extends State<CarouselModalWidget> {
   int _current = 0;
-  CarouselSliderController _sliderController = CarouselSliderController();
+  final CarouselSliderController _sliderController = CarouselSliderController();
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +72,7 @@ class _CarouselModalWidgetState extends State<CarouselModalWidget> {
                   _sliderController.animateToPage(index);
                 },
                 decorator: DotsDecorator(
-                  color: Colors.black.withOpacity(0.4),
+                  color: Colors.black.withValues(alpha: 0.4),
                   activeColor: Colors.amber,
                   size: const Size.square(12.0),
                   activeSize: const Size(24.0, 12.0),

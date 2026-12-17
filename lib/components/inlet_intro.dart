@@ -6,7 +6,7 @@ class InletIntro extends StatelessWidget {
   final String description;
   final String address;
 
-  const InletIntro({Key? key, required this.coords, required this.description, required this.address}) : super(key: key);
+  const InletIntro({super.key, required this.coords, required this.description, required this.address});
 
   @override
   Widget build(BuildContext context) {

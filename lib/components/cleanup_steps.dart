@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 class CleanupSteps extends StatelessWidget {
   const CleanupSteps({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
   static const _views = [
     {
       'title': 'Take before picture of drain',

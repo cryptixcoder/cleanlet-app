@@ -12,7 +12,7 @@ import '../models/inlet.dart';
 import '../services/firestore_repository.dart';
 
 class InletView extends StatelessWidget {
-  InletView({Key? key, required this.inlet}) : super(key: key);
+  InletView({super.key, required this.inlet});
   final Inlet inlet;
 
   final List<String> instructions = [
@@ -108,8 +108,8 @@ class VolunteerButton extends ConsumerWidget {
   const VolunteerButton(
     this.jobId,
     this.inletId, {
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
   final String jobId;
   final String inletId;
 
@@ -138,8 +138,8 @@ class VolunteerButton extends ConsumerWidget {
 class StartButton extends ConsumerWidget {
   const StartButton(
     this.inlet, {
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
   final Inlet inlet;
 
   @override
@@ -161,8 +161,8 @@ class StartButton extends ConsumerWidget {
 class ShowButton extends ConsumerWidget {
   const ShowButton(
     this.inlet, {
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
   final Inlet inlet;
   @override
   build(BuildContext context, WidgetRef ref) {

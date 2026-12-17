@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 class SettingsPage extends StatelessWidget {
   final List<SettingsItem> items;
 
-  const SettingsPage({Key? key, required this.items}) : super(key: key);
+  const SettingsPage({super.key, required this.items});
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +40,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -61,8 +63,8 @@ class MyApp extends StatelessWidget {
             icon: Icons.link,
             action: (context) async {
               final url = 'https://cleanletapp.cae.drexel.edu/privacy-policy/';
-              if (await canLaunch(url)) {
-                await launch(url);
+              if (await canLaunchUrl(Uri.parse(url))) {
+                await launchUrl(Uri.parse(url));
               }
             },
           ),
@@ -71,8 +73,8 @@ class MyApp extends StatelessWidget {
             icon: Icons.link,
             action: (context) async {
               final url = 'https://cleanletapp.cae.drexel.edu/';
-              if (await canLaunch(url)) {
-                await launch(url);
+              if (await canLaunchUrl(Uri.parse(url))) {
+                await launchUrl(Uri.parse(url));
               }
             },
           ),
@@ -81,8 +83,8 @@ class MyApp extends StatelessWidget {
             icon: Icons.add,
             action: (context) async {
               final url = 'https://docs.google.com/forms/d/e/1FAIpQLSe4ISFYoUAdZ93AZw14SBwfqHoH4ShKLfVVXKKhCz-3ibXZjQ/viewform';
-              if (await canLaunch(url)) {
-                await launch(url);
+              if (await canLaunchUrl(Uri.parse(url))) {
+                await launchUrl(Uri.parse(url));
               }
             },
           ),
@@ -91,8 +93,8 @@ class MyApp extends StatelessWidget {
             icon: Icons.email,
             action: (context) async {
               const email = 'mailto:casdrexel@gmail.com';
-              if (await canLaunch(email)) {
-                await launch(email);
+              if (await canLaunchUrl(Uri.parse(email))) {
+                await launchUrl(Uri.parse(email));
               }
             },
           ),

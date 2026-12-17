@@ -5,8 +5,8 @@ import '../services/firestore_repository.dart';
 
 class CurrentInletsWatched extends ConsumerWidget {
   const CurrentInletsWatched({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,7 +22,7 @@ class CurrentInletsWatched extends ConsumerWidget {
             'You currently volunteer to clean: $inletsWatched $inletsText',
             style: const TextStyle(color: Colors.white),
             textAlign: TextAlign.center,
-            textScaleFactor: 1.1,
+            textScaler: const TextScaler.linear(1.1),
           ),
         );
       },

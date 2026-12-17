@@ -100,14 +100,14 @@ class _JobStartPageState extends ConsumerState<CleaningPhotoView> {
     }
   }
 
-  Future<void> _completeJob(ref) async {
+  Future<void> _completeJob(WidgetRef ref) async {
     final database = ref.read(databaseProvider);
     await database.updateInlet(widget.inlet.referenceId, data: {'status': 'cleaned'});
     await database.updateJob(widget.inlet.jobId, data: {"finishedAt": Timestamp.now(), "status": "cleaned"});
     _showMyDialog();
   }
 
-  Future<void> _addBeforePhotoUploadedMarker(ref) async {
+  Future<void> _addBeforePhotoUploadedMarker(WidgetRef ref) async {
     final database = ref.read(databaseProvider);
     await database.updateInlet(widget.inlet.referenceId, data: {"status": "cleaning-with-before"});
   }

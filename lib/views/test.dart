@@ -38,7 +38,7 @@ class TestPage extends StatelessWidget {
 }
 
 class CleanupInstructions extends StatelessWidget {
-  final List<String> instructions = [
+  final List<String> instructions = const [
     'Upon arrival to the site, take a photo from a point that allows you to see all the debris located on and upgradient of the inlet.',
     'Chalk or otherwise mark the point from which you took the photo so that you can take a post-cleaning photo from exactly the same point.',
     'Use a shovel to remove debris from in and around the inlet. When removing debris that has been deposited on the inlet itself, take care not to push the debris through the gaps in the grate.',
@@ -47,6 +47,8 @@ class CleanupInstructions extends StatelessWidget {
     'Take a post-cleaning photo from the same point from which the pre-cleaning photo was taken.',
     'Upload the pre- and post-cleaning photos to the Cleanlet app.',
   ];
+
+  const CleanupInstructions({super.key});
 
   @override
   Widget build(BuildContext context) {

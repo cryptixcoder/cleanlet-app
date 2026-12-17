@@ -9,9 +9,9 @@ class InletCarousel extends StatelessWidget {
   final String referenceId;
 
   const InletCarousel({
-    Key? key,
+    super.key,
     required this.referenceId,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
