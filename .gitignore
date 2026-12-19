@@ -53,3 +53,7 @@ cleanlet-keystore.jks
 cleanlet-upload-cerificate.pem
 spec
 devnotes
+
+# Dart define files (contain API keys). Copy dart_defines.example.json to get started.
+dart_defines*.json
+!dart_defines.example.json
